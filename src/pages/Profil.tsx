@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
+import type { ChangeEvent, SyntheticEvent } from "react";
 import { api } from "../api";
 import Bouton from "../components/Bouton";
 import Champ from "../components/Champ";
@@ -27,7 +27,7 @@ export default function Profil() {
     setForm({ ...form, [name]: value });
   }
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setErreur("");
     setSucces("");

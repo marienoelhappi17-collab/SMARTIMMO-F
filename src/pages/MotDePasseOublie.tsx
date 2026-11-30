@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
+import type { ChangeEvent, SyntheticEvent } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
 import Bouton from "../components/Bouton";
@@ -14,7 +14,7 @@ export default function MotDePasseOublie() {
   const [succes, setSucces] = useState("");
   const [chargement, setChargement] = useState(false);
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setErreur("");
     setChamps({});
