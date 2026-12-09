@@ -1,8 +1,11 @@
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { api } from "../api";
 import StatCard from "../components/StatCard";
 import { useAuth } from "../context/AuthContext";
 import { ROLE_LABELS } from "../types";
+import type { Building } from "../types";
 
 function Section({ titre, children }: { titre: string; children: ReactNode }) {
   return (
@@ -40,7 +43,20 @@ function GraphiqueVide() {
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const [batiments, setBatiments] = useState<Building[] | null>(null);
+
+  useEffect(() => {
+    if (user?.role !== "BAILLEUR") return;
+    api<Building[]>("/buildings")
+      .then((res) => setBatiments(res.data))
+      .catch(() => setBatiments(null));
+  }, [user?.role]);
+
   if (!user) return null;
+
+  const nbLogements = batiments?.reduce((somme, b) => somme + b.nbLogements, 0) ?? 0;
+  const nbOccupes = batiments?.reduce((somme, b) => somme + b.nbOccupes, 0) ?? 0;
+  const taux = nbLogements ? Math.round((nbOccupes * 100) / nbLogements) : 0;
 
   return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-6">
@@ -54,8 +70,18 @@ export default function Dashboard() {
       {user.role === "BAILLEUR" ? (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatCard libelle="Bâtiments" valeur="—" aide="Votre patrimoine" />
-            <StatCard libelle="Taux d'occupation" valeur="—" aide="Logements occupés" />
+            <StatCard
+              libelle="Bâtiments"
+              valeur={batiments ? String(batiments.length) : "—"}
+              aide="Voir mes bâtiments"
+              to="/buildings"
+            />
+            <StatCard
+              libelle="Taux d'occupation"
+              valeur={batiments ? `${taux} %` : "—"}
+              aide={batiments ? `${nbOccupes} sur ${nbLogements} logements occupés` : "Logements occupés"}
+              to="/buildings"
+            />
             <StatCard libelle="Loyers attendus" valeur="—" aide="Ce mois-ci" />
             <StatCard libelle="Arriérés" valeur="—" aide="Loyers impayés" />
           </div>
@@ -71,8 +97,8 @@ export default function Dashboard() {
             </Section>
           </div>
 
-          <Link to="/espace-bailleur" className="inline-block text-sm text-marque underline">
-            Ouvrir l'espace bailleur
+          <Link to="/buildings" className="inline-block text-sm text-marque underline">
+            Gérer mes bâtiments
           </Link>
         </>
       ) : (

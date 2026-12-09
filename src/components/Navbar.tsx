@@ -21,6 +21,11 @@ export default function Navbar() {
 
       {user ? (
         <div className="flex flex-wrap items-center gap-3 text-sm">
+          {user.role === "BAILLEUR" && (
+            <Link to="/buildings" className="font-medium text-marque hover:underline">
+              Bâtiments
+            </Link>
+          )}
           <Link to="/profile" className="text-gray-700 underline">
             {user.nom}
           </Link>
