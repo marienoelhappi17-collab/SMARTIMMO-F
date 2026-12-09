@@ -29,3 +29,40 @@ export const ROLE_LABELS: Record<Role, string> = {
   BAILLEUR: "Bailleur",
   LOCATAIRE: "Locataire",
 };
+
+export interface Building {
+  id: string;
+  nom: string;
+  ville: string;
+  quartier: string;
+  nbLogements: number;
+  nbOccupes: number;
+  tauxOccupation: number;
+}
+
+export type UnitStatus = "LIBRE" | "OCCUPE" | "TRAVAUX";
+
+export interface Unit {
+  id: string;
+  libelle: string;
+  type: string;
+  loyer: number;
+  statut: UnitStatus;
+  leases: { id: string; loyer: number; tenant: { id: string; nom: string } }[];
+}
+
+export interface BuildingDetail extends Building {
+  units: Unit[];
+}
+export interface Unit {
+  id: string;
+  libelle: string;
+  type: string;
+  loyer: number;
+  statut: UnitStatus;
+  leases: { id: string; loyer: number; tenant: { id: string; nom: string } }[];
+}
+
+export interface BuildingDetail extends Building {
+  units: Unit[];
+}
