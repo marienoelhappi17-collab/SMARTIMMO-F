@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ChangeEvent, SyntheticEvent } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api";
 import Bouton from "../components/Bouton";
 import Champ from "../components/Champ";
@@ -119,9 +120,13 @@ export default function Locataires() {
 
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {locataires.map((t) => (
-            <li key={t.id} className="rounded-xl bg-white p-4 shadow-sm">
+            <li key={t.id} className="rounded-xl bg-white p-4 shadow-sm transition hover:shadow-md">
               <div className="flex items-start justify-between gap-2">
-                <h2 className="font-semibold text-gray-900">{t.nom}</h2>
+                <h2 className="font-semibold">
+                  <Link to={`/tenants/${t.id}`} className="text-marque underline">
+                    {t.nom}
+                  </Link>
+                </h2>
                 <span className={`rounded px-2 py-0.5 text-xs font-medium ${BADGE[t.statutCompte]}`}>
                   {LIBELLE[t.statutCompte]}
                 </span>
@@ -135,9 +140,15 @@ export default function Locataires() {
                   : "Sans bail actif"}
               </p>
 
-              {t.statutCompte !== "ACTIF" && (
-                <div className="mt-3">
-                  {t.email ? (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link
+                  to={`/tenants/${t.id}`}
+                  className="rounded-lg border border-marque px-3 py-1.5 text-sm font-medium text-marque hover:bg-marque hover:text-white"
+                >
+                  Voir la fiche →
+                </Link>
+                {t.statutCompte !== "ACTIF" &&
+                  (t.email ? (
                     <Bouton variante="secondaire" disabled={enCours === t.id} onClick={() => inviter(t)}>
                       {enCours === t.id
                         ? "Envoi…"
@@ -146,10 +157,9 @@ export default function Locataires() {
                           : "Inviter"}
                     </Bouton>
                   ) : (
-                    <p className="text-xs text-gray-500">Ajoutez un e-mail pour inviter ce locataire.</p>
-                  )}
-                </div>
-              )}
+                    <p className="self-center text-xs text-gray-500">Ajoutez un e-mail pour inviter.</p>
+                  ))}
+              </div>
             </li>
           ))}
         </ul>

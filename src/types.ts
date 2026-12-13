@@ -71,6 +71,25 @@ export interface Tenant {
   }[];
 }
 
+export interface LeaseHistory {
+  id: string;
+  statut: "ACTIF" | "TERMINE" | "RESILIE";
+  loyer: number;
+  dateDebut: string;
+  dateFin: string | null;
+  unit: { libelle: string; building: { nom: string } };
+}
+
+export interface TenantFile {
+  id: string;
+  nom: string;
+  telephone: string;
+  email: string | null;
+  cni: string | null;
+  statutCompte: StatutCompte;
+  leases: LeaseHistory[];
+}
+
 export type InvoiceStatus = "IMPAYEE" | "PARTIELLE" | "PAYEE" | "ANNULEE";
 
 export interface InvoiceRow {
@@ -92,4 +111,42 @@ export interface InvoiceList {
   invoices: InvoiceRow[];
   attendu: number;
   encaisse: number;
+}
+
+export interface PaymentRow {
+  id: string;
+  montant: number;
+  mode: string;
+  reference: string | null;
+  payeLe: string;
+}
+
+export interface SituationInvoice {
+  id: string;
+  type: string;
+  periode: string;
+  montant: number;
+  montantPaye: number;
+  echeance: string;
+  statut: InvoiceStatus;
+  payments: PaymentRow[];
+  lease: { unit: { libelle: string } };
+}
+
+export interface Situation {
+  totalDu: number;
+  arrieres: number;
+  cautionAttendue: number;
+  cautionVersee: number;
+  factures: SituationInvoice[];
+}
+
+export interface MySituation extends Situation {
+  locataire: { nom: string };
+  baux: {
+    id: string;
+    loyer: number;
+    jourEcheance: number;
+    unit: { libelle: string; building: { nom: string } };
+  }[];
 }

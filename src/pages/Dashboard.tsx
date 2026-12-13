@@ -5,7 +5,9 @@ import { api } from "../api";
 import StatCard from "../components/StatCard";
 import { useAuth } from "../context/AuthContext";
 import { ROLE_LABELS } from "../types";
-import type { Building } from "../types";
+import type { Building, MySituation } from "../types";
+
+const fcfa = (n: number) => `${new Intl.NumberFormat("fr-FR").format(n)} FCFA`;
 
 function Section({ titre, children }: { titre: string; children: ReactNode }) {
   return (
@@ -44,12 +46,18 @@ function GraphiqueVide() {
 export default function Dashboard() {
   const { user } = useAuth();
   const [batiments, setBatiments] = useState<Building[] | null>(null);
+  const [situation, setSituation] = useState<MySituation | null>(null);
 
   useEffect(() => {
-    if (user?.role !== "BAILLEUR") return;
-    api<Building[]>("/buildings")
-      .then((res) => setBatiments(res.data))
-      .catch(() => setBatiments(null));
+    if (user?.role === "BAILLEUR") {
+      api<Building[]>("/buildings")
+        .then((res) => setBatiments(res.data))
+        .catch(() => setBatiments(null));
+    } else if (user?.role === "LOCATAIRE") {
+      api<MySituation>("/me/situation")
+        .then((res) => setSituation(res.data))
+        .catch(() => setSituation(null));
+    }
   }, [user?.role]);
 
   if (!user) return null;
@@ -57,6 +65,16 @@ export default function Dashboard() {
   const nbLogements = batiments?.reduce((somme, b) => somme + b.nbLogements, 0) ?? 0;
   const nbOccupes = batiments?.reduce((somme, b) => somme + b.nbOccupes, 0) ?? 0;
   const taux = nbLogements ? Math.round((nbOccupes * 100) / nbLogements) : 0;
+
+  const bail = situation?.baux[0];
+  const aPayer = situation?.factures
+    .filter((f) => f.statut === "IMPAYEE" || f.statut === "PARTIELLE")
+    .sort((a, b) => a.echeance.localeCompare(b.echeance))[0];
+  const paiements =
+    situation?.factures
+      .flatMap((f) => f.payments.map((p) => ({ ...p, periode: f.periode })))
+      .sort((a, b) => b.payeLe.localeCompare(a.payeLe))
+      .slice(0, 5) ?? [];
 
   return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-6">
@@ -79,11 +97,15 @@ export default function Dashboard() {
             <StatCard
               libelle="Taux d'occupation"
               valeur={batiments ? `${taux} %` : "—"}
-             aide={batiments ? `${nbOccupes} sur ${nbLogements} logement${nbLogements > 1 ? "s" : ""} occupé${nbOccupes > 1 ? "s" : ""}` : "Logements occupés"}
+              aide={
+                batiments
+                  ? `${nbOccupes} sur ${nbLogements} logement${nbLogements > 1 ? "s" : ""} occupé${nbOccupes > 1 ? "s" : ""}`
+                  : "Logements occupés"
+              }
               to="/buildings"
             />
-            <StatCard libelle="Loyers attendus" valeur="—" aide="Ce mois-ci" />
-            <StatCard libelle="Arriérés" valeur="—" aide="Loyers impayés" />
+            <StatCard libelle="Loyers du mois" valeur="Voir" aide="Encaisser, relancer" to="/loyers" />
+            <StatCard libelle="Locataires" valeur="Voir" aide="Fiches et invitations" to="/tenants" />
           </div>
 
           <div className="grid gap-5 lg:grid-cols-3">
@@ -93,33 +115,62 @@ export default function Dashboard() {
               </Section>
             </div>
             <Section titre="Derniers paiements">
-              <Vide texte="Aucun paiement enregistré pour le moment." />
+              <Vide texte="Consultez l'écran « Loyers » pour les paiements du mois." />
             </Section>
           </div>
-
-          <Link to="/buildings" className="inline-block text-sm text-marque underline">
-            Gérer mes bâtiments
-          </Link>
         </>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-            <StatCard libelle="Reste dû" valeur="—" aide="Loyer du mois" />
-            <StatCard libelle="Loyer mensuel" valeur="—" aide="Charges comprises" />
-            <StatCard libelle="Prochaine échéance" valeur="—" aide="Date limite de paiement" />
+            <StatCard
+              libelle="Reste dû"
+              valeur={situation ? fcfa(situation.totalDu) : "—"}
+              aide="Loyers et charges"
+              to="/espace-locataire"
+            />
+            <StatCard
+              libelle="Loyer mensuel"
+              valeur={bail ? fcfa(bail.loyer) : "—"}
+              aide="Charges comprises"
+            />
+            <StatCard
+              libelle="Prochaine échéance"
+              valeur={aPayer ? new Date(aPayer.echeance).toLocaleDateString("fr-FR") : "—"}
+              aide="Date limite de paiement"
+            />
           </div>
 
           <div className="grid gap-5 lg:grid-cols-2">
             <Section titre="Mon logement">
-              <Vide texte="Votre bailleur n'a pas encore associé de logement à votre compte." />
+              {bail ? (
+                <p className="text-sm text-gray-700">
+                  <span className="font-semibold text-gray-900">
+                    {bail.unit.libelle}, {bail.unit.building.nom}
+                  </span>
+                  <br />
+                  Loyer {fcfa(bail.loyer)}, à payer avant le {bail.jourEcheance} de chaque mois.
+                </p>
+              ) : (
+                <Vide texte="Votre bailleur n'a pas encore associé de logement à votre compte." />
+              )}
             </Section>
-            <Section titre="Mes paiements">
-              <Vide texte="Aucun paiement enregistré pour le moment." />
+            <Section titre="Mes derniers paiements">
+              {paiements.length === 0 ? (
+                <Vide texte="Aucun paiement enregistré pour le moment." />
+              ) : (
+                <ul className="space-y-1 text-sm text-gray-700">
+                  {paiements.map((p) => (
+                    <li key={p.id}>
+                      {new Date(p.payeLe).toLocaleDateString("fr-FR")} · {fcfa(p.montant)} · loyer {p.periode}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </Section>
           </div>
 
           <Link to="/espace-locataire" className="inline-block text-sm text-marque underline">
-            Ouvrir l'espace locataire
+            Voir le détail de mes loyers
           </Link>
         </>
       )}

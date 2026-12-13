@@ -8,6 +8,7 @@ import Connexion from "../pages/Connexion";
 import Dashboard from "../pages/Dashboard";
 import EspaceBailleur from "../pages/EspaceBailleur";
 import EspaceLocataire from "../pages/EspaceLocataire";
+import FicheLocataire from "../pages/FicheLocataire";
 import Inscription from "../pages/Inscription";
 import Locataires from "../pages/Locataires";
 import Loyers from "../pages/Loyers";
@@ -40,6 +41,7 @@ export default function AppRoutes() {
           <Route path="/buildings" element={<Batiments />} />
           <Route path="/buildings/:id" element={<BatimentDetail />} />
           <Route path="/tenants" element={<Locataires />} />
+          <Route path="/tenants/:id" element={<FicheLocataire />} />
           <Route path="/leases/new" element={<NouveauBail />} />
           <Route path="/loyers" element={<Loyers />} />
           <Route path="/espace-bailleur" element={<EspaceBailleur />} />

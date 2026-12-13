@@ -37,6 +37,11 @@ export default function Navbar() {
               </Link>
             </>
           )}
+          {user.role === "LOCATAIRE" && (
+            <Link to="/espace-locataire" className="font-medium text-marque hover:underline">
+              Mes loyers
+            </Link>
+          )}
           <Link to="/profile" className="text-gray-700 underline">
             {user.nom}
           </Link>
