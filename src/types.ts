@@ -54,15 +54,42 @@ export interface Unit {
 export interface BuildingDetail extends Building {
   units: Unit[];
 }
-export interface Unit {
+
+export type StatutCompte = "AUCUN" | "INVITE" | "ACTIF";
+
+export interface Tenant {
   id: string;
-  libelle: string;
-  type: string;
-  loyer: number;
-  statut: UnitStatus;
-  leases: { id: string; loyer: number; tenant: { id: string; nom: string } }[];
+  nom: string;
+  telephone: string;
+  email: string | null;
+  cni: string | null;
+  statutCompte: StatutCompte;
+  leases: {
+    id: string;
+    loyer: number;
+    unit: { libelle: string; building: { nom: string } };
+  }[];
 }
 
-export interface BuildingDetail extends Building {
-  units: Unit[];
+export type InvoiceStatus = "IMPAYEE" | "PARTIELLE" | "PAYEE" | "ANNULEE";
+
+export interface InvoiceRow {
+  id: string;
+  type: string;
+  periode: string;
+  montant: number;
+  montantPaye: number;
+  echeance: string;
+  statut: InvoiceStatus;
+  lease: {
+    id: string;
+    unit: { libelle: string; building: { nom: string } };
+    tenant: { id: string; nom: string };
+  };
+}
+
+export interface InvoiceList {
+  invoices: InvoiceRow[];
+  attendu: number;
+  encaisse: number;
 }

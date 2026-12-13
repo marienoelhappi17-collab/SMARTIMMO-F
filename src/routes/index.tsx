@@ -9,8 +9,11 @@ import Dashboard from "../pages/Dashboard";
 import EspaceBailleur from "../pages/EspaceBailleur";
 import EspaceLocataire from "../pages/EspaceLocataire";
 import Inscription from "../pages/Inscription";
+import Locataires from "../pages/Locataires";
+import Loyers from "../pages/Loyers";
 import MotDePasseOublie from "../pages/MotDePasseOublie";
 import NonAutorise from "../pages/NonAutorise";
+import NouveauBail from "../pages/NouveauBail";
 import NouveauMotDePasse from "../pages/NouveauMotDePasse";
 import Profil from "../pages/Profil";
 import VerifierEmail from "../pages/VerifierEmail";
@@ -36,6 +39,9 @@ export default function AppRoutes() {
         <Route element={<RoleRoute roles={["BAILLEUR"]} />}>
           <Route path="/buildings" element={<Batiments />} />
           <Route path="/buildings/:id" element={<BatimentDetail />} />
+          <Route path="/tenants" element={<Locataires />} />
+          <Route path="/leases/new" element={<NouveauBail />} />
+          <Route path="/loyers" element={<Loyers />} />
           <Route path="/espace-bailleur" element={<EspaceBailleur />} />
         </Route>
         <Route element={<RoleRoute roles={["LOCATAIRE"]} />}>

@@ -79,7 +79,7 @@ export default function Dashboard() {
             <StatCard
               libelle="Taux d'occupation"
               valeur={batiments ? `${taux} %` : "—"}
-              aide={batiments ? `${nbOccupes} sur ${nbLogements} logements occupés` : "Logements occupés"}
+             aide={batiments ? `${nbOccupes} sur ${nbLogements} logement${nbLogements > 1 ? "s" : ""} occupé${nbOccupes > 1 ? "s" : ""}` : "Logements occupés"}
               to="/buildings"
             />
             <StatCard libelle="Loyers attendus" valeur="—" aide="Ce mois-ci" />

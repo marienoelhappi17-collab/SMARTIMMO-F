@@ -79,11 +79,11 @@ export default function Batiments() {
 
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {batiments.map((b) => (
-            <li key={b.id} className="rounded-xl bg-white p-4 shadow-sm">
+            <li key={b.id} className="rounded-xl bg-white p-4 shadow-sm transition hover:shadow-md">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h2 className="font-semibold">
-                    <Link to={`/buildings/${b.id}`} className="text-gray-900 hover:text-marque hover:underline">
+                    <Link to={`/buildings/${b.id}`} className="text-marque underline">
                       {b.nom}
                     </Link>
                   </h2>
@@ -100,6 +100,12 @@ export default function Batiments() {
               <div className="mt-2 h-2 rounded bg-gray-200">
                 <div className="h-2 rounded bg-marque" style={{ width: `${b.tauxOccupation}%` }} />
               </div>
+              <Link
+                to={`/buildings/${b.id}`}
+                className="mt-3 inline-block rounded-lg border border-marque px-3 py-1.5 text-sm font-medium text-marque hover:bg-marque hover:text-white"
+              >
+                Voir le plan →
+              </Link>
             </li>
           ))}
         </ul>
